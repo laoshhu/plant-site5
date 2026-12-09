@@ -7108,14 +7108,24 @@ plants.forEach((p,i)=>{
 });
 
 const modal = document.getElementById('modal');
-function openModal(p){
-  document.getElementById('mImg').src=p.img;
-  document.getElementById('mName').textContent=p.name;
-  document.getElementById('mLatin').textContent=p.latin;
-  document.getElementById('mFacts').innerHTML = p.facts.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
-  modal.classList.add('open');
-}
-function closeModal(){modal.classList.remove('open');}
+function openModal(p) {
+  document.getElementById("mImg").src=p.img;
+  document.getElementById("mName").textContent=p.name;
+  document.getElementById("mLatin").textContent=p.latin;
+  // 先拼好朗读文本，存到元素上，避开onclick里面写复杂代码
+  const textToRead = p.facts.map(info=>info[0]+"："+info[1]).join("，");
+  document.getElementById("mFacts").innerHTML = 
+    p.facts.map(f=>`<div class="fact"><b>${f[0]}</b>：<span>${f[1]}</span></div>`).join("") 
+    + `<br>
+    <button class="read-btn">🔊 语音播报</button> 
+    <button onclick="stopSpeak()">⏹ 停止播报</button>`;
+  
+  modal.classList.add("open");
+  // 给播报按钮绑定点击事件
+  document.querySelector(".read-btn").onclick = function(){
+    speakText(textToRead);
+  }
+}function closeModal(){modal.classList.remove('open');}
 modal.onclick = e=>{if(e.target===modal)closeModal();}
 
 // 小测验
@@ -7141,6 +7151,21 @@ document.querySelectorAll('.opt').forEach(o=>{
   fix();
   window.addEventListener("load",fix);
 })();
+</script>
+
+<script>  <!-- ←【缺的就是这一行！！】 -->
+function speakText(txt) {
+  window.speechSynthesis.cancel();
+  if (!txt) return;
+  let msg = new SpeechSynthesisUtterance(txt);
+  msg.lang = "zh-CN";
+  msg.rate = 0.95;
+  msg.pitch = 1;
+  window.speechSynthesis.speak(msg);
+}
+function stopSpeak() {
+  window.speechSynthesis.cancel();
+}
 </script>
 
 </body>
